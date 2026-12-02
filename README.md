@@ -11,7 +11,8 @@ Security: login/logout, `@admin_required` server-side role check (customers get 
 rows, CSRF tokens on every form, Django validators + ModelForms, success/error messages.
 
 **Tracking page** (`/track/<tracking number>/`) shows the data of 7 tables: `booking`, `customer_profile`, `branch`,
-`service_type`, `booking_add_on`/`add_on`, `payment`, `tracking_event` (each section is labelled with its table name),
+`service_type`, `booking_add_on`/`add_on`, `payment`
+, `tracking_event` (each section is labelled with its table name),
 plus a progress bar.
 
 ## Database – 8 application tables
@@ -39,13 +40,6 @@ python manage.py runserver
 ```
 Open <http://127.0.0.1:8000/>
 
-| Login | Username | Password |
-|-------|----------|----------|
-| Admin | `admin` | `Admin@123` |
-| Customers | `rahul_k`, `priya_s`, `amit_v` | `Customer@123` |
-
-No seed data? Create the admin yourself with `python manage.py createsuperuser`, register customers on `/register/`,
-and add branches/services/add-ons at <http://127.0.0.1:8000/admin/> (Django admin) – bookings need at least 2 branches and 1 service.
 
 ## DB Browser for SQLite (SQL practice)
 1. Back up first: copy `db.sqlite3` → `db_backup.sqlite3`.
