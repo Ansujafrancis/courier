@@ -4,7 +4,14 @@
 
 **Technologies Used:** Python · Django · SQLite · HTML · CSS · JavaScript · AJAX
 
+<<<<<<< HEAD
 ---
+=======
+**Tracking page** (`/track/<tracking number>/`) shows the data of 7 tables: `booking`, `customer_profile`, `branch`,
+`service_type`, `booking_add_on`/`add_on`, `payment`
+, `tracking_event` (each section is labelled with its table name),
+plus a progress bar.
+>>>>>>> 37d79e2a7a21d0bb92d39648e57a914e127e0688
 
 ## 1. Project Overview
 
@@ -205,9 +212,12 @@ python manage.py seed_data
 python manage.py runserver
 ```
 
+<<<<<<< HEAD
 Open the following URL in your browser:
 
 http://127.0.0.1:8000/
+=======
+>>>>>>> 37d79e2a7a21d0bb92d39648e57a914e127e0688
 
 The SwiftCourier application is now ready to use.
 
