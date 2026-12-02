@@ -39,13 +39,6 @@ python manage.py runserver
 ```
 Open <http://127.0.0.1:8000/>
 
-| Login | Username | Password |
-|-------|----------|----------|
-| Admin | `admin` | `Admin@123` |
-| Customers | `rahul_k`, `priya_s`, `amit_v` | `Customer@123` |
-
-No seed data? Create the admin yourself with `python manage.py createsuperuser`, register customers on `/register/`,
-and add branches/services/add-ons at <http://127.0.0.1:8000/admin/> (Django admin) – bookings need at least 2 branches and 1 service.
 
 ## DB Browser for SQLite (SQL practice)
 1. Back up first: copy `db.sqlite3` → `db_backup.sqlite3`.
@@ -58,7 +51,7 @@ and add branches/services/add-ons at <http://127.0.0.1:8000/admin/> (Django admi
 ## Project structure
 ```
 courier_management/
-├── manage.py
+├─- manage.py
 ├── requirements.txt
 ├── courier_project/        settings.py, urls.py, wsgi.py
 ├── couriers/               the app
@@ -86,10 +79,6 @@ git push -u origin main
 ```
 Make small commits as you go (e.g. "Add booking model", "Add tracking page", "Add SQL queries").
 Commit the generated `couriers/migrations/0001_initial.py` after running `makemigrations`.
-
-## Deployment (optional)
-PythonAnywhere (free) works well: upload/clone the repo, create a virtualenv with Django, set `ALLOWED_HOSTS`, `DEBUG=False`
-and a new `SECRET_KEY`, run `migrate` and `collectstatic`, then point the WSGI file at `courier_project.wsgi`.
 
 ## Notes
 * Times are stored in UTC inside SQLite (Django `USE_TZ=True`) and shown in IST in the app – DB Browser shows UTC.
