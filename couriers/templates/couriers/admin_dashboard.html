@@ -1,0 +1,41 @@
+{% extends 'couriers/base.html' %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>Admin dashboard</h1><p class="muted">Overview of all courier activity.</p></div>
+  <a class="btn" href="{% url 'booking_create' %}">+ New booking</a>
+</div>
+
+<div class="stat-grid">
+  <div class="stat"><span>Total bookings</span><strong>{{ total_bookings }}</strong></div>
+  <div class="stat"><span>Customers</span><strong>{{ total_customers }}</strong></div>
+  <div class="stat"><span>Revenue (paid)</span><strong>₹{{ revenue|floatformat:2 }}</strong></div>
+  <div class="stat"><span>Payment pending</span><strong>₹{{ pending_amount|floatformat:2 }}</strong></div>
+</div>
+
+<h2 class="section-title">Bookings by status</h2>
+<div class="chips">
+  {% for s in stats %}
+    <a class="chip st-{{ s.code|lower }}" href="{% url 'booking_list' %}?status={{ s.code }}">{{ s.label }} <b>{{ s.count }}</b></a>
+  {% endfor %}
+</div>
+
+<h2 class="section-title">Latest bookings</h2>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Tracking no.</th><th>Customer</th><th>Route</th><th>Amount</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for b in recent %}
+    <tr>
+      <td><strong>{{ b.tracking_number }}</strong></td>
+      <td>{{ b.customer.full_name }}</td>
+      <td>{{ b.origin.city }} → {{ b.destination.city }}</td>
+      <td>₹{{ b.amount|floatformat:2 }}</td>
+      <td><span class="badge st-{{ b.status|lower }}">{{ b.get_status_display }}</span></td>
+      <td><a class="btn btn-sm" href="{% url 'track' b.tracking_number %}">Open</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="6" class="empty">No bookings yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

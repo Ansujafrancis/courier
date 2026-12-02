@@ -1,0 +1,58 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SwiftCourier{% endblock %} · SwiftCourier</title>
+  <link rel="stylesheet" href="{% static 'couriers/css/style.css' %}">
+  <script src="{% static 'couriers/js/main.js' %}" defer></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="{% url 'home' %}">📦 Swift<span>Courier</span></a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" type="button">☰</button>
+    <nav id="navLinks" class="nav-links">
+      {% if user.is_authenticated %}
+        {% if user.is_staff %}
+          <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+          <a href="{% url 'booking_list' %}">Bookings</a>
+          <a href="{% url 'customer_list' %}">Customers</a>
+          <a href="{% url 'booking_create' %}">New booking</a>
+          <a href="{% url 'admin:index' %}">DB admin</a>
+        {% else %}
+          <a href="{% url 'my_bookings' %}">My bookings</a>
+          <a href="{% url 'booking_create' %}">Book courier</a>
+        {% endif %}
+        <form class="track-mini" action="{% url 'track_search' %}" method="get">
+          <input type="text" name="tracking_number" placeholder="Tracking no." aria-label="Tracking number">
+          <button type="submit">Track</button>
+        </form>
+        <span class="who">{{ user.username }} <em class="role-pill">{% if user.is_staff %}Admin{% else %}Customer{% endif %}</em></span>
+        <form method="post" action="{% url 'logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-light">Logout</button>
+        </form>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a class="btn btn-sm" href="{% url 'register' %}">Register</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<main class="container main">
+  {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}error{% else %}{{ message.tags }}{% endif %}">{{ message }}<button type="button" class="alert-close" aria-label="Close">×</button></div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer"><div class="container">© SwiftCourier · Courier Management System ·</div></footer>
+</body>
+</html>

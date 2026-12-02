@@ -1,0 +1,13 @@
+{% extends 'couriers/base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="card auth-card wide">
+  <h1>Create customer account</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include 'couriers/_form_fields.html' %}
+    <button class="btn btn-block" type="submit">Register</button>
+  </form>
+  <p class="muted">Already registered? <a href="{% url 'login' %}">Login</a></p>
+</div>
+{% endblock %}

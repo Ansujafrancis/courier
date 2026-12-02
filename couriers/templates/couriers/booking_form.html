@@ -1,0 +1,20 @@
+{% extends 'couriers/base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1></div>
+<div class="card">
+  <form method="post" id="bookingForm" data-fare-url="{% url 'fare_estimate' %}" novalidate>
+    {% csrf_token %}
+    {% include 'couriers/_form_fields.html' %}
+    <div class="fare-box">
+      <span>Estimated fare</span>
+      <strong id="fareAmount">₹ —</strong>
+      <small id="fareMeta">Select a service and enter the weight.</small>
+    </div>
+    <div class="actions">
+      <button class="btn" type="submit">{% if is_edit %}Save changes{% else %}Confirm booking{% endif %}</button>
+      <a class="btn btn-outline" href="{% url 'dashboard' %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

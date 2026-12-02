@@ -1,0 +1,14 @@
+{% extends 'couriers/base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h1>Login</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include 'couriers/_form_fields.html' %}
+    {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+    <button class="btn btn-block" type="submit">Login</button>
+  </form>
+  <p class="muted">New customer? <a href="{% url 'register' %}">Create an account</a></p>
+</div>
+{% endblock %}

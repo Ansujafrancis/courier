@@ -1,0 +1,149 @@
+{% extends 'couriers/base.html' %}
+{% block title %}Track {{ booking.tracking_number }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Tracking {{ booking.tracking_number }}</h1>
+    <p class="muted">Booked on {{ booking.booked_on|date:"d M Y, H:i" }}</p>
+  </div>
+  <span class="badge badge-lg st-{{ booking.status|lower }}">{{ booking.get_status_display }}</span>
+</div>
+
+{% if booking.status == 'CANCELLED' %}
+  <div class="alert alert-error">This booking has been cancelled.</div>
+{% else %}
+  <ol class="stepper">
+    {% for s in steps %}
+      <li class="step {% if s.done %}done{% endif %} {% if s.current %}current{% endif %}">
+        <span class="dot">{% if s.done %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+        <span class="label">{{ s.label }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+{% endif %}
+
+{% if user.is_staff %}
+<section class="card admin-panel">
+  <h2>Admin controls</h2>
+  <div class="admin-grid">
+    <form method="post" action="{% url 'update_status' booking.pk %}" class="inline-form">
+      {% csrf_token %}
+      <h3>Update status</h3>
+      <div class="form-group"><label>Status</label>
+        <select name="status" class="form-control">
+          {% for value, label in statuses %}<option value="{{ value }}" {% if value == booking.status %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+      <div class="form-group"><label>Location (optional)</label><input class="form-control" type="text" name="location" maxlength="120" placeholder="Auto-filled if empty"></div>
+      <div class="form-group"><label>Remarks (optional)</label><input class="form-control" type="text" name="remarks" maxlength="200"></div>
+      <button class="btn" type="submit">Save status</button>
+    </form>
+
+    <form method="post" action="{% url 'mark_paid' booking.pk %}" class="inline-form">
+      {% csrf_token %}
+      <h3>Payment</h3>
+      <div class="form-group"><label>Method</label>
+        <select name="method" class="form-control">
+          {% for value, label in methods %}<option value="{{ value }}" {% if payment and value == payment.method %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+      <button class="btn btn-accent" type="submit" {% if payment.status == 'PAID' %}disabled{% endif %}>{% if payment.status == 'PAID' %}Already paid{% else %}Mark as paid{% endif %}</button>
+      <div class="admin-links">
+        <a class="btn btn-sm" href="{% url 'booking_edit' booking.pk %}">Edit booking</a>
+        <a class="btn btn-sm btn-danger" href="{% url 'booking_delete' booking.pk %}">Delete booking</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endif %}
+
+<div class="grid-2">
+  <!-- TABLE 1 : booking -->
+  <section class="card">
+    <h2>Shipment details <span class="tbl-tag">table: booking</span></h2>
+    <table class="table kv">
+      <tr><th>Tracking number</th><td>{{ booking.tracking_number }}</td></tr>
+      <tr><th>Receiver</th><td>{{ booking.receiver_name }} · {{ booking.receiver_phone }}</td></tr>
+      <tr><th>Delivery address</th><td>{{ booking.receiver_address|linebreaksbr }}</td></tr>
+      <tr><th>Weight</th><td>{{ booking.weight_kg }} kg</td></tr>
+      <tr><th>Description</th><td>{{ booking.description|default:"—" }}</td></tr>
+      <tr><th>Amount</th><td>₹{{ booking.amount|floatformat:2 }}</td></tr>
+      <tr><th>Status</th><td><span class="badge st-{{ booking.status|lower }}">{{ booking.get_status_display }}</span></td></tr>
+    </table>
+  </section>
+
+  <!-- TABLE 2 : customer_profile + auth_user -->
+  <section class="card">
+    <h2>Sender (customer) <span class="tbl-tag">table: customer_profile</span></h2>
+    <table class="table kv">
+      <tr><th>Name</th><td>{{ booking.customer.full_name }}</td></tr>
+      <tr><th>Username</th><td>{{ booking.customer.user.username }}</td></tr>
+      <tr><th>Email</th><td>{{ booking.customer.user.email|default:"—" }}</td></tr>
+      <tr><th>Phone</th><td>{{ booking.customer.phone }}</td></tr>
+      <tr><th>City</th><td>{{ booking.customer.city }}</td></tr>
+      <tr><th>Address</th><td>{{ booking.customer.address|linebreaksbr }}</td></tr>
+    </table>
+  </section>
+
+  <!-- TABLE 3 : branch -->
+  <section class="card">
+    <h2>Route <span class="tbl-tag">table: branch</span></h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th></th><th>Code</th><th>Branch</th><th>City</th><th>Phone</th></tr></thead>
+      <tr><th>From</th><td>{{ booking.origin.code }}</td><td>{{ booking.origin.name }}</td><td>{{ booking.origin.city }}</td><td>{{ booking.origin.phone }}</td></tr>
+      <tr><th>To</th><td>{{ booking.destination.code }}</td><td>{{ booking.destination.name }}</td><td>{{ booking.destination.city }}</td><td>{{ booking.destination.phone }}</td></tr>
+    </table></div>
+  </section>
+
+  <!-- TABLE 4 : service_type -->
+  <section class="card">
+    <h2>Service <span class="tbl-tag">table: service_type</span></h2>
+    <table class="table kv">
+      <tr><th>Service</th><td>{{ booking.service.name }}</td></tr>
+      <tr><th>Base charge</th><td>₹{{ booking.service.base_charge }}</td></tr>
+      <tr><th>Rate per kg</th><td>₹{{ booking.service.rate_per_kg }}</td></tr>
+      <tr><th>Estimated delivery</th><td>{{ booking.service.est_days }} day{{ booking.service.est_days|pluralize }}</td></tr>
+    </table>
+  </section>
+
+  <!-- TABLE 5 : booking_add_on + add_on (junction) -->
+  <section class="card">
+    <h2>Extra services <span class="tbl-tag">tables: booking_add_on, add_on</span></h2>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Add-on</th><th>Price</th><th>Added on</th></tr></thead>
+      {% for ba in booking_addons %}
+        <tr><td>{{ ba.addon.name }}</td><td>₹{{ ba.addon.price }}</td><td>{{ ba.added_on|date:"d M Y, H:i" }}</td></tr>
+      {% empty %}<tr><td colspan="3" class="empty">No extra services selected.</td></tr>{% endfor %}
+    </table></div>
+  </section>
+
+  <!-- TABLE 6 : payment -->
+  <section class="card">
+    <h2>Payment <span class="tbl-tag">table: payment</span></h2>
+    {% if payment %}
+    <table class="table kv">
+      <tr><th>Amount</th><td>₹{{ payment.amount|floatformat:2 }}</td></tr>
+      <tr><th>Method</th><td>{{ payment.get_method_display }}</td></tr>
+      <tr><th>Status</th><td>{% if payment.status == 'PAID' %}<span class="badge st-delivered">Paid</span>{% else %}<span class="badge st-booked">Pending</span>{% endif %}</td></tr>
+      <tr><th>Paid on</th><td>{% if payment.paid_on %}{{ payment.paid_on|date:"d M Y, H:i" }}{% else %}—{% endif %}</td></tr>
+    </table>
+    {% else %}<p class="empty">No payment record.</p>{% endif %}
+  </section>
+</div>
+
+<!-- TABLE 7 : tracking_event -->
+<section class="card">
+  <h2>Tracking history <span class="tbl-tag">table: tracking_event</span></h2>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>Date &amp; time</th><th>Status</th><th>Location</th><th>Remarks</th></tr></thead>
+    {% for e in events %}
+      <tr>
+        <td>{{ e.event_time|date:"d M Y, H:i" }}</td>
+        <td><span class="badge st-{{ e.status|lower }}">{{ e.get_status_display }}</span></td>
+        <td>{{ e.location }}</td>
+        <td>{{ e.remarks|default:"—" }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="4" class="empty">No tracking events yet.</td></tr>{% endfor %}
+  </table></div>
+</section>
+
+<p><a class="btn btn-outline" href="{% url 'dashboard' %}">← Back</a></p>
+{% endblock %}

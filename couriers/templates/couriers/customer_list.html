@@ -1,0 +1,32 @@
+{% extends 'couriers/base.html' %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Customers</h1><p class="muted">View, edit or delete customer details.</p></div></div>
+<form class="filters" method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="Search name, username, email or phone">
+  <button class="btn btn-sm" type="submit">Search</button>
+  <a class="btn btn-sm btn-outline" href="{% url 'customer_list' %}">Reset</a>
+</form>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Phone</th><th>City</th><th>Bookings</th><th>Joined</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for c in customers %}
+    <tr>
+      <td><strong>{{ c.full_name }}</strong></td>
+      <td>{{ c.user.username }}</td>
+      <td>{{ c.user.email }}</td>
+      <td>{{ c.phone }}</td>
+      <td>{{ c.city }}</td>
+      <td>{{ c.total_bookings }}</td>
+      <td>{{ c.created_on|date:"d M Y" }}</td>
+      <td class="row-actions">
+        <a class="btn btn-sm" href="{% url 'customer_edit' c.pk %}">View / Edit</a>
+        <a class="btn btn-sm btn-danger" href="{% url 'customer_delete' c.pk %}">Delete</a>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="8" class="empty">No customers found.</td></tr>{% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
